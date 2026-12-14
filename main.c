@@ -48,7 +48,7 @@ static void update_tray_tooltip(void) {
     BOOL active = (InterlockedCompareExchange(&g_enabled, 1, 1) != 0);
     lstrcpynW(
         g_nid.szTip,
-        active ? L"AltWM (Active)" : L"AltWM (Paused)",
+        active ? L"AltClick (Active)" : L"AltClick (Paused)",
         ARRAYSIZE(g_nid.szTip)
     );
     Shell_NotifyIconW(NIM_MODIFY, &g_nid);
@@ -300,7 +300,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR lpCmd, int nShow) {
     (void)lpCmd;
     (void)nShow;
 
-    HANDLE single_mutex = CreateMutexW(NULL, TRUE, L"Local\\AltWM_SingleInstance");
+    HANDLE single_mutex = CreateMutexW(NULL, TRUE, L"Local\\AltClick_SingleInstance");
     if (single_mutex && GetLastError() == ERROR_ALREADY_EXISTS) {
         CloseHandle(single_mutex);
         return 0;
@@ -314,12 +314,12 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR lpCmd, int nShow) {
     wc.cbSize        = sizeof(wc);
     wc.lpfnWndProc   = tray_wnd_proc;
     wc.hInstance     = hInst;
-    wc.lpszClassName = L"AltWMTrayClass";
+    wc.lpszClassName = L"AltClickTrayClass";
     if (!RegisterClassExW(&wc)) return 1;
 
     // Top-level hidden window (not HWND_MESSAGE) so it receives TaskbarCreated broadcasts
     g_tray_hwnd = CreateWindowExW(
-        0, wc.lpszClassName, L"AltWM",
+        0, wc.lpszClassName, L"AltClick",
         0, 0, 0, 0, 0,
         NULL, NULL, hInst, NULL
     );
@@ -331,7 +331,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR lpCmd, int nShow) {
     g_nid.uFlags           = NIF_ICON | NIF_MESSAGE | NIF_TIP;
     g_nid.uCallbackMessage = WM_TRAYICON;
     g_nid.hIcon            = LoadIconW(hInst, MAKEINTRESOURCEW(1));
-    lstrcpynW(g_nid.szTip, L"AltWM (Active)", ARRAYSIZE(g_nid.szTip));
+    lstrcpynW(g_nid.szTip, L"AltClick (Active)", ARRAYSIZE(g_nid.szTip));
     Shell_NotifyIconW(NIM_ADD, &g_nid);
 
     g_wake_event = CreateEventW(NULL, FALSE, FALSE, NULL);
